@@ -1,6 +1,6 @@
 const express = require('express');
 const app = express();
-const VERSION = 'ERROR-3.0';
+const VERSION = 'v2.0.0';
 
 app.get('/', (req, res) => {
    res.send(`<body style="background:#cdeffd"><h1>TDMU CI/CD Demo - Nhom 07</h1><p>Phien ban hien tai: <b>${VERSION}</b></p></body>`);
