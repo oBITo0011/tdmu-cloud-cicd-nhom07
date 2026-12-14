@@ -1,9 +1,9 @@
 const express = require('express');
 const app = express();
-const VERSION = 'v1.0.0';
+const VERSION = 'v2.0.0';
 
 app.get('/', (req, res) => {
-  res.send(`<h1>TDMU CI/CD Demo - Nhom 07</h1><p>Phien ban hien tai: <b>${VERSION}</b></p>`);
+   res.send(`<body style="background:#cdeffd"><h1>TDMU CI/CD Demo - Nhom 07</h1><p>Phien ban hien tai: <b>${VERSION}</b></p></body>`);
 });
 app.get('/health', (req, res) => res.status(200).json({ status: 'ok', version: VERSION }));
 
