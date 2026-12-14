@@ -1,0 +1,54 @@
+name: CI/CD Deploy to VPS
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  ci-test:
+    name: 1. Build & Run Unit Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install dependencies
+        run: npm install
+      - name: Run Automated Tests
+        run: npm test
+
+  cd-deploy:
+    name: 2. Deploy to VPS via SSH
+    needs: ci-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Connect Tailscale            # THEM (cach 2 trong luu y cua thay)
+        uses: tailscale/github-action@v3
+        with:
+          authkey: ${{ secrets.TS_AUTHKEY }}
+      - name: Sync files to VPS via SCP/Rsync
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: 8686                       # THEM
+          source: ".,!node_modules,!.git"
+          target: "~/cicd-app"
+      - name: Rebuild Docker & Health Check
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: 8686                       # THEM
+          script: |
+            cd ~/cicd-app
+            docker compose up -d --build
+            sleep 3
+            curl -f http://127.0.0.1:5050/health

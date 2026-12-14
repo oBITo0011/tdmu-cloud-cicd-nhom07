@@ -1,0 +1,8 @@
+services:
+  cicd-app:
+    build: .
+    container_name: cicd-app
+    restart: unless-stopped
+    mem_limit: 128m
+    ports:
+      - '5050:5050'
